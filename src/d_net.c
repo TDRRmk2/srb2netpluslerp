@@ -1203,7 +1203,7 @@ void TimeFudge(void)
 
 	if (lastFudgingTime == 0)
 		lastFudgingTime = I_GetTimeUs();
-	
+
 	if (server)
 		if (netgame)
 			return;
@@ -1252,7 +1252,7 @@ void TimeFudge(void)
 				minOffset = swap;
 			}
 		}
-		
+
 		numReceivedPackets = 0;
 		lastFudgingTime = I_GetTimeUs();
 

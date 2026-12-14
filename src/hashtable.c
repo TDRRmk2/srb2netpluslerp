@@ -244,12 +244,12 @@ static uint64_t hash_key(const char* key) {
 
 void* hashtable_Get(hashtable* table, const UINT32* key) {
     // AND hash with capacity-1 to ensure it's within entries array.
-    uint64_t hash = hash_key(key);
+    uint64_t hash = hash_key((const char*)key);
     size_t index = (size_t)(hash & (uint64_t)(table->capacity - 1));
 
     // Loop till we find an empty entry.
     while (table->entries[index].key != NULL) {
-        if (strcmp(key, table->entries[index].key) == 0) {
+        if (strcmp((const char*)key, table->entries[index].key) == 0) {
             // Found key, return value.
             return table->entries[index].value;
         }
@@ -341,7 +341,7 @@ const char* hashtable_Set(hashtable* table, const UINT32* key, void* value) {
     }
 
     // Set entry and update length.
-    return ht_set_entry(table->entries, table->capacity, key, value,
+    return ht_set_entry(table->entries, table->capacity, (const char*)key, value,
                         &table->length);
 }
 
@@ -365,7 +365,7 @@ boolean hashtable_Next(hashtable_iterator* it) {
         if (table->entries[i].key != NULL) {
             // Found next non-empty item, update iterator key and value.
             ht_entry entry = table->entries[i];
-            it->key = entry.key;
+            it->key = (const UINT32*)entry.key;
             it->value = entry.value;
             return true;
         }

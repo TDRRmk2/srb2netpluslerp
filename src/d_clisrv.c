@@ -58,6 +58,8 @@
 #include "discord.h"
 #endif
 
+#include "SDL.h"
+
 //
 // NETWORKING
 //

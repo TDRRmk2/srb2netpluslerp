@@ -51,6 +51,7 @@ void Net_AckTicker(void);
 boolean HSendPacket(INT32 node, boolean reliable, UINT8 acknum,
 	size_t packetlength);
 boolean HGetPacket(void);
+void TimeFudge(void);
 void D_SetDoomcom(void);
 #ifndef NONET
 void D_SaveBan(void);

@@ -22,6 +22,7 @@
 #include "m_misc.h"
 #include "p_local.h"
 #include "p_setup.h"
+#include "i_system.h"
 
 #include "p_savenetrb.h"
 #include "r_data.h"
