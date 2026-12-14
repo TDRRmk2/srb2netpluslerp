@@ -3643,6 +3643,19 @@ static void HWR_DrawDropShadow(mobj_t *thing, fixed_t scale)
 	fixed_t slopez;
 	pslope_t *groundslope;
 
+	// uncapped/interpolation
+	fixed_t interpx;
+	fixed_t interpy;
+
+	interpx = thing->x;
+	interpy = thing->y;
+
+	if (R_ShouldInterpolate() == 1 && !paused)
+	{
+		interpx = thing->old_x + FixedMul(rendertimefrac, thing->x - thing->old_x);
+		interpy = thing->old_y + FixedMul(rendertimefrac, thing->y - thing->old_y);
+	}
+
 	groundz = R_GetShadowZ(thing, &groundslope);
 
 	//if (abs(groundz - gl_viewz) / tz > 4) return; // Prevent stretchy shadows and possible crashes
@@ -3661,8 +3674,8 @@ static void HWR_DrawDropShadow(mobj_t *thing, fixed_t scale)
 	scalemul = FixedMul(scalemul, (thing->radius*2) / gpatch->height);
 
 	fscale = FIXED_TO_FLOAT(scalemul);
-	fx = FIXED_TO_FLOAT(thing->x);
-	fy = FIXED_TO_FLOAT(thing->y);
+	fx = FIXED_TO_FLOAT(interpx);
+	fy = FIXED_TO_FLOAT(interpy);
 
 	//  3--2
 	//  | /|
@@ -5066,7 +5079,7 @@ static void HWR_ProjectSprite(mobj_t *thing)
 	interpz = thing->z;
 	interpangle = mobjangle;
 
-	if (cv_frameinterpolation.value == 1 && !paused)
+	if (R_ShouldInterpolate() == 1 && !paused)
 	{
 		interpx = thing->old_x + FixedMul(rendertimefrac, thing->x - thing->old_x);
 		interpy = thing->old_y + FixedMul(rendertimefrac, thing->y - thing->old_y);
@@ -5474,7 +5487,7 @@ static void HWR_ProjectPrecipitationSprite(precipmobj_t *thing)
 	fixed_t interpz = thing->z;
 
 	// do interpolation
-	if (cv_frameinterpolation.value == 1 && !paused)
+	if (R_ShouldInterpolate() == 1 && !paused)
 	{
 		interpx = thing->old_x + FixedMul(rendertimefrac, thing->x - thing->old_x);
 		interpy = thing->old_y + FixedMul(rendertimefrac, thing->y - thing->old_y);
@@ -6691,7 +6704,7 @@ void HWR_DoPostProcessor(player_t *player)
 		// 10 by 10 grid. 2 coordinates (xy)
 		float v[SCREENVERTS][SCREENVERTS][2];
 		static double disStart = 0;
-		static float last_fractime = 0;
+		static fixed_t last_fractime = 0;
 
 		UINT8 x, y;
 		INT32 WAVELENGTH;
@@ -6723,17 +6736,7 @@ void HWR_DoPostProcessor(player_t *player)
 		}
 		HWD.pfnPostImgRedraw(v);
 		if (!(paused || P_AutoPause()))
-			disStart += 1;
-		fixed_t fractime = I_GetTimeFrac();
-		if (tic_happened)
-		{
-			disStart = disStart - last_fractime + 1 + FIXED_TO_FLOAT(fractime);
-		}
-		else
-		{
-			disStart = disStart - last_fractime + FIXED_TO_FLOAT(fractime);
-		}
-		last_fractime = fractime;
+			disStart += FIXED_TO_FLOAT(I_GetTimeFrac() * 0.1);
 
 		// Capture the screen again for screen waving on the intermission
 		if(gamestate != GS_INTERMISSION)

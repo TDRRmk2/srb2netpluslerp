@@ -794,7 +794,7 @@ void D_SRB2Loop(void)
 				debugload--;
 #endif
 
-		if (!realtics && !singletics && cv_frameinterpolation.value != 1)
+		if (!realtics && !singletics && R_ShouldInterpolate() != 1)
 		{
 			I_Sleep();
 			continue;
@@ -813,12 +813,12 @@ void D_SRB2Loop(void)
 		tic_happened = realtics ? true : false;
 		TryRunTics(realtics, entertic);
 
-		if (cv_frameinterpolation.value == 1)
+		if (R_ShouldInterpolate() == 1)
 			rendertimefrac = I_GetTimeFrac();
 		else
 			rendertimefrac = FRACUNIT;
 
-		if (cv_frameinterpolation.value == 1)
+		if (R_ShouldInterpolate() == 1)
 		{
 			D_Display();
 		}
@@ -830,7 +830,7 @@ void D_SRB2Loop(void)
 			rendertimeout = entertic+TICRATE/17;
 
 			// (Only display if not already done for frame interp)
-			cv_frameinterpolation.value == 0 ? D_Display() : 0;
+			R_ShouldInterpolate() == 0 ? D_Display() : 0;
 
 			if (moviemode)
 				M_SaveFrame();
@@ -848,7 +848,7 @@ void D_SRB2Loop(void)
 					P_MoveChaseCamera(&players[displayplayer], &camera, false);
 			}
 			// (Only display if not already done for frame interp)
-			cv_frameinterpolation.value == 0 ? D_Display() : 0;
+			R_ShouldInterpolate() == 0 ? D_Display() : 0;
 
 			if (moviemode)
 				M_SaveFrame();

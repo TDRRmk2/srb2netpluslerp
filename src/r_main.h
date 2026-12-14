@@ -117,7 +117,6 @@ extern consvar_t cv_skybox;
 extern consvar_t cv_tailspickup;
 
 // Frame interpolation (uncapped framerate)
-extern tic_t prev_tics;
 extern consvar_t cv_frameinterpolation;
 
 // Called by startup code.
@@ -144,4 +143,7 @@ void R_RenderPlayerView(player_t *player);
 
 // add commands related to engine, at game startup
 void R_RegisterEngineStuff(void);
+
+// hack to disable interp in menus
+int R_ShouldInterpolate (void);
 #endif
