@@ -185,7 +185,7 @@ static char returnWadPath[256];
 
 #include "../m_argv.h"
 
-#include "../m_menu.h"
+#include "../r_main.h" // Frame interpolation/uncapped
 
 #ifdef MAC_ALERT
 #include "macosx/mac_alert.h"
@@ -2154,11 +2154,12 @@ static Uint64 timer_frequency;
 
 double tic_frequency;
 static Uint64 tic_epoch;
+static double elapsed_tics;
 
 int8_t lastTimeFudge = 0;
 double elapsed;
 
-tic_t I_GetTime(void)
+static void UpdateElapsedTics(void)
 {
 	// static double elapsed; //basetime in the old code
 
@@ -2172,27 +2173,38 @@ tic_t I_GetTime(void)
 	// fudge the timer for better netgame sync
 	if (cv_timefudge.value != lastTimeFudge)
 	{
-		if (!elapsed)
-			elapsed = now;
+		if (!elapsed_tics)
+			elapsed_tics = now;
 
 		if (cv_timefudge.value > lastTimeFudge)
 		{
-			elapsed--; // do not allow the same tic to play twice
+			elapsed_tics--; // do not allow the same tic to play twice
 		}
 
-		elapsed = (double)(elapsed + cv_timefudge.value / 100);
+		elapsed_tics = (double)(elapsed_tics + cv_timefudge.value / 100);
 		// 100 is just to get a float number from 0 to 1 by dividing timefudge/100
 		// this probably allows to move the time in slight steps
-		// knowing that "elapsed" is a FP value, this makes sense.
+		// knowing that "elapsed_tics" is a FP value, this makes sense.
 		// jitters happen when we are not "even" with timers within 0..1 (and also depending on latency)
 
 		lastTimeFudge = cv_timefudge.value;
 	}
 
-	elapsed += (now - tic_epoch) / tic_frequency;
+	elapsed_tics += (now - tic_epoch) / tic_frequency;
 	tic_epoch = now; // moving epoch
+}
 
-	return (tic_t)elapsed;
+tic_t I_GetTime(void)
+{
+	UpdateElapsedTics();
+	return (tic_t) floor(elapsed_tics);
+}
+
+fixed_t I_GetTimeFrac(void)
+{
+	UpdateElapsedTics();
+
+	return FLOAT_TO_FIXED((float) (elapsed_tics - floor(elapsed_tics)));
 }
 
 //
@@ -2264,6 +2276,7 @@ void I_StartupTimer(void)
 	tic_epoch       = SDL_GetPerformanceCounter();
 
 	tic_frequency   = timer_frequency / (double)NEWTICRATE;
+	elapsed_tics    = 0.0;
 }
 
 void I_Sleep(void)

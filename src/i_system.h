@@ -61,6 +61,10 @@ UINT64 I_GetTimeUs(void);
 */
 void I_SetTime(tic_t tic, int fudge, boolean useAbsoluteFudge);
 
+/** \brief  Get the current time as a fraction of a tic since the last tic.
+ */
+fixed_t I_GetTimeFrac(void);
+
 /**	\brief	Returns precise time value for performance measurement.
   */
 precise_t I_GetPreciseTime(void);
